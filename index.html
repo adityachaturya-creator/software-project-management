@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SP Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; }
+    .sidebar-transition { transition: transform 0.3s ease; }
+    @media (max-width: 768px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+
+  <!-- ==================== LOGIN & REGISTER ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+      <div class="text-center mb-6">
+        <img src="Applogo.jpeg" alt="Logo" class="w-20 h-20 mx-auto object-contain mb-3" onerror="this.style.display='none'">
+        <h1 class="text-2xl font-bold text-gray-800">SP Management</h1>
+        <p class="text-gray-500 text-sm mt-1" id="authSubtitle">Sign in to your account</p>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input type="email" id="loginEmail" required placeholder="Enter your email" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Enter password" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <p id="loginError" class="text-red-500 text-sm hidden"></p>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl">Login</button>
+        <p class="text-center text-sm text-gray-600">
+          Don't have an account?
+          <button type="button" onclick="showRegister()" class="text-indigo-600 font-medium hover:underline">Register</button>
+        </p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="space-y-4 hidden">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+          <input type="text" id="regName" required placeholder="Enter your name" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input type="email" id="regEmail" required placeholder="Enter your email" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Create password" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+          <input type="password" id="regConfirmPassword" required placeholder="Confirm password" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Select Role</label>
+          <select id="regRole" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="">Choose Role</option>
+            <option value="Admin">Admin</option>
+            <option value="User">User</option>
+          </select>
+        </div>
+        <p id="registerError" class="text-red-500 text-sm hidden"></p>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl">Create Account</button>
+        <p class="text-center text-sm text-gray-600">
+          Already have an account?
+          <button type="button" onclick="showLogin()" class="text-indigo-600 font-medium hover:underline">Login</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== USER PANEL ==================== -->
+  <div id="userApp" class="hidden min-h-screen flex bg-gray-50">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r hidden md:flex flex-col">
+      <div class="p-5 border-b flex items-center gap-3">
+        <img src="Applogo.jpeg" alt="Logo" class="w-10 h-10 object-contain" onerror="this.style.display='none'">
+        <div>
+          <h2 class="font-bold text-gray-800">SP Management</h2>
+          <p class="text-xs text-gray-500">User Panel</p>
+        </div>
+      </div>
+      <nav class="flex-1 p-4 space-y-1">
+        <button onclick="showUserSection('dashboard')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 text-gray-700">
+          <i class="fas fa-home w-5"></i> Dashboard
+        </button>
+        <button onclick="showUserSection('projects')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 text-gray-700">
+          <i class="fas fa-folder w-5"></i> My Projects
+        </button>
+        <button onclick="showUserSection('tasks')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 text-gray-700">
+          <i class="fas fa-tasks w-5"></i> My Tasks
+        </button>
+        <button onclick="showUserSection('report')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 text-gray-700">
+          <i class="fas fa-chart-bar w-5"></i> My Reports
+        </button>
+      </nav>
+      <div class="p-4 border-t">
+        <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50">
+          <i class="fas fa-sign-out-alt w-5"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col">
+      <header class="bg-white border-b px-6 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-gray-800" id="userPageTitle">Dashboard</h1>
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-gray-600" id="userWelcomeName">User</span>
+          <div class="w-9 h-9 bg-indigo-100 rounded-full flex items-center justify-center font-bold text-indigo-600" id="userAvatar">U</div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 overflow-y-auto">
+        <!-- Dashboard -->
+        <div id="user-section-dashboard" class="user-section">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-blue-50 rounded-2xl p-5">
+              <p class="text-sm text-blue-600 font-medium">My Projects</p>
+              <p class="text-3xl font-bold mt-1" id="userProjectCount">0</p>
+            </div>
+            <div class="bg-green-50 rounded-2xl p-5">
+              <p class="text-sm text-green-600 font-medium">Completed Tasks</p>
+              <p class="text-3xl font-bold mt-1" id="userCompletedCount">0</p>
+            </div>
+            <div class="bg-orange-50 rounded-2xl p-5">
+              <p class="text-sm text-orange-600 font-medium">Pending Tasks</p>
+              <p class="text-3xl font-bold mt-1" id="userPendingCount">0</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border">
+            <h3 class="font-bold mb-4">Recent Tasks</h3>
+            <div id="userRecentTasks" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- My Projects -->
+        <div id="user-section-projects" class="user-section hidden">
+          <h2 class="text-xl font-bold mb-4">My Projects</h2>
+          <div id="userProjectsList" class="grid md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- My Tasks -->
+        <div id="user-section-tasks" class="user-section hidden">
+          <h2 class="text-xl font-bold mb-4">My Tasks</h2>
+          <div id="userTasksList" class="space-y-3"></div>
+        </div>
+
+        <!-- My Reports -->
+        <div id="user-section-report" class="user-section hidden">
+          <h2 class="text-xl font-bold mb-6">My Progress & Quality Report</h2>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border">
+              <h3 class="font-semibold mb-4">My Task Progress</h3>
+              <div style="height:250px"><canvas id="userProgressChart"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border">
+              <h3 class="font-semibold mb-4">Quality Score</h3>
+              <div style="height:250px"><canvas id="userQualityChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PANEL ==================== -->
+  <div id="app" class="hidden min-h-screen flex">
+    <div id="overlay" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 w-64 bg-white border-r z-50 sidebar-transition flex flex-col">
+      <div class="p-5 border-b flex items-center gap-3">
+        <img src="Applogo.jpeg" alt="Logo" class="w-10 h-10 object-contain" onerror="this.style.display='none'">
+        <div>
+          <h2 class="font-bold">SP Management</h2>
+          <p class="text-xs text-gray-500">Admin Panel</p>
+        </div>
+      </div>
+      <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+        <button onclick="showSection('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50"><i class="fas fa-home w-5"></i> Dashboard</button>
+        <button onclick="showSection('projects')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50"><i class="fas fa-folder w-5"></i> Projects</button>
+        <button onclick="showSection('tasks')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50"><i class="fas fa-tasks w-5"></i> Tasks</button>
+        <button onclick="showSection('team')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50"><i class="fas fa-users w-5"></i> Team</button>
+        <button onclick="showSection('ai')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50"><i class="fas fa-magic w-5"></i> AI Suggestions</button>
+        <button onclick="showSection('reports')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50"><i class="fas fa-chart-bar w-5"></i> Reports</button>
+        <button onclick="showSection('notifications')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50"><i class="fas fa-bell w-5"></i> Notifications</button>
+        <button onclick="showSection('gantt')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50"><i class="fas fa-chart-gantt w-5"></i> Gantt Timeline</button>
+      </nav>
+      <div class="p-4 border-t">
+        <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50"><i class="fas fa-sign-out-alt w-5"></i> Logout</button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-lg hover:bg-gray-100"><i class="fas fa-bars text-xl"></i></button>
+          <h1 id="pageTitle" class="text-xl font-bold">Dashboard</h1>
+        </div>
+        <span id="userName" class="text-sm text-gray-600">Admin</span>
+      </header>
+
+      <main class="flex-1 p-4 md:p-6 overflow-y-auto">
+        <!-- Dashboard -->
+        <section id="section-dashboard" class="section">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-indigo-50 rounded-2xl p-5 border border-indigo-100">
+              <p class="text-sm text-indigo-600 font-medium">Projects</p>
+              <p id="statProjects" class="text-2xl font-bold mt-1">0</p>
+            </div>
+            <div class="bg-green-50 rounded-2xl p-5 border border-green-100">
+              <p class="text-sm text-green-600 font-medium">Tasks</p>
+              <p id="statTasks" class="text-2xl font-bold mt-1">0</p>
+            </div>
+            <div class="bg-purple-50 rounded-2xl p-5 border border-purple-100">
+              <p class="text-sm text-purple-600 font-medium">Team</p>
+              <p id="statTeam" class="text-2xl font-bold mt-1">0</p>
+            </div>
+            <div class="bg-orange-50 rounded-2xl p-5 border border-orange-100">
+              <p class="text-sm text-orange-600 font-medium">Progress</p>
+              <p id="statProgress" class="text-2xl font-bold mt-1">0%</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Projects -->
+        <section id="section-projects" class="section hidden">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold">Projects</h2>
+            <button onclick="openModal('projectModal')" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm">+ New Project</button>
+          </div>
+          <div id="projectsList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Tasks -->
+        <section id="section-tasks" class="section hidden">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold">Tasks</h2>
+            <button onclick="openModal('taskModal')" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm">+ Assign Task</button>
+          </div>
+          <div id="tasksList" class="space-y-3"></div>
+        </section>
+
+        <!-- Team -->
+        <section id="section-team" class="section hidden">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold">Team Members</h2>
+            <button onclick="openModal('memberModal')" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm">+ Add Member</button>
+          </div>
+          <div id="teamList" class="grid md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- AI -->
+        <section id="section-ai" class="section hidden">
+          <h2 class="text-xl font-bold mb-4">AI Task Suggestions</h2>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
+            <select id="aiProjectSelect" class="w-full px-4 py-2 rounded-xl border"></select>
+            <button onclick="generateAISuggestions()" class="bg-indigo-600 text-white px-6 py-2 rounded-xl">Generate Suggestions</button>
+            <div id="aiResults" class="hidden space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- Reports -->
+        <section id="section-reports" class="section hidden">
+          <h2 class="text-xl font-bold mb-6">Reports & Analytics</h2>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border">
+              <h3 class="font-semibold mb-4">Project Progress</h3>
+              <canvas id="progressChart" height="200"></canvas>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border">
+              <h3 class="font-semibold mb-4">Tasks by Status</h3>
+              <canvas id="statusChart" height="200"></canvas>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border">
+              <h3 class="font-semibold mb-4">Team Workload</h3>
+              <canvas id="teamChart" height="200"></canvas>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border">
+              <h3 class="font-semibold mb-4">Quality Score</h3>
+              <canvas id="qualityChart" height="200"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notifications -->
+        <section id="section-notifications" class="section hidden">
+          <h2 class="text-xl font-bold mb-4">Notifications</h2>
+          <div id="notificationsList" class="space-y-3"></div>
+        </section>
+
+        <!-- Gantt -->
+        <section id="section-gantt" class="section hidden">
+          <h2 class="text-xl font-bold mb-2">Gantt Timeline & Budget Overview</h2>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border mb-4">
+            <select id="ganttProjectSelect" onchange="renderGantt()" class="w-full px-4 py-2 rounded-xl border">
+              <option value="">Choose a project</option>
+            </select>
+          </div>
+          <div id="ganttContainer" class="bg-white rounded-2xl p-5 shadow-sm border mb-4">
+            <p class="text-center text-gray-400 py-8">Select a project to view timeline</p>
+          </div>
+          <div id="budgetContainer" class="bg-white rounded-2xl p-5 shadow-sm border hidden">
+            <h3 class="font-bold mb-4">Budget Overview</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div><p class="text-xs text-gray-500">Total Budget</p><p class="text-xl font-bold" id="budgetTotal">$0</p></div>
+              <div><p class="text-xs text-gray-500">Spent</p><p class="text-xl font-bold" id="budgetSpent">$0</p></div>
+              <div><p class="text-xs text-gray-500">Remaining</p><p class="text-xl font-bold text-green-600" id="budgetRemaining">$0</p></div>
+              <div><p class="text-xs text-gray-500">Status</p><p class="font-semibold text-indigo-600" id="budgetStatus">On Track</p></div>
+            </div>
+            <div class="mt-4 w-full bg-gray-200 rounded-full h-2.5">
+              <div id="budgetBar" class="bg-indigo-500 h-2.5 rounded-full" style="width:0%"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="projectModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6">
+      <h3 class="text-lg font-bold mb-4">Create Project</h3>
+      <form id="projectForm" class="space-y-4">
+        <input type="text" id="projectName" required placeholder="Project Name" class="w-full px-4 py-2.5 rounded-xl border">
+        <textarea id="projectDesc" placeholder="Description" class="w-full px-4 py-2.5 rounded-xl border" rows="2"></textarea>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-gray-500">Start Date</label>
+            <input type="date" id="projectStartDate" class="w-full px-4 py-2.5 rounded-xl border">
+          </div>
+          <div>
+            <label class="text-xs text-gray-500">Deadline</label>
+            <input type="date" id="projectEndDate" class="w-full px-4 py-2.5 rounded-xl border">
+          </div>
+        </div>
+        <select id="projectStatus" class="w-full px-4 py-2.5 rounded-xl border">
+          <option>Planning</option>
+          <option>In Progress</option>
+          <option>Completed</option>
+        </select>
+        <div class="flex gap-3">
+          <button type="button" onclick="closeModal('projectModal')" class="flex-1 py-2.5 rounded-xl border">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="taskModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6">
+      <h3 class="text-lg font-bold mb-4">Assign Task</h3>
+      <form id="taskForm" class="space-y-4">
+        <input type="text" id="taskTitle" required placeholder="Task Title" class="w-full px-4 py-2.5 rounded-xl border">
+        <select id="taskProject" required class="w-full px-4 py-2.5 rounded-xl border"></select>
+        <select id="taskAssignee" required class="w-full px-4 py-2.5 rounded-xl border"></select>
+        <select id="taskPriority" class="w-full px-4 py-2.5 rounded-xl border">
+          <option>High</option>
+          <option selected>Medium</option>
+          <option>Low</option>
+        </select>
+        <input type="number" id="taskProgress" min="0" max="100" value="0" class="w-full px-4 py-2.5 rounded-xl border">
+        <div class="flex gap-3">
+          <button type="button" onclick="closeModal('taskModal')" class="flex-1 py-2.5 rounded-xl border">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white">Assign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="memberModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6">
+      <h3 class="text-lg font-bold mb-4">Add Team Member</h3>
+      <form id="memberForm" class="space-y-4">
+        <input type="text" id="memberName" required placeholder="Full Name" class="w-full px-4 py-2.5 rounded-xl border">
+        <input type="email" id="memberEmail" required placeholder="Email" class="w-full px-4 py-2.5 rounded-xl border">
+        <input type="text" id="memberRole" required placeholder="Role" class="w-full px-4 py-2.5 rounded-xl border">
+        <div class="flex gap-3">
+          <button type="button" onclick="closeModal('memberModal')" class="flex-1 py-2.5 rounded-xl border">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Subscription Modal -->
+  <div id="subscriptionModal" class="fixed inset-0 bg-black/70 z-[60] hidden items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-2xl w-full max-w-md p-6 relative">
+      <button onclick="closeSubscriptionModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+      <h2 class="text-xl font-bold mb-2">Upgrade to Premium</h2>
+      <p id="subscriptionMessage" class="text-sm text-red-400 mb-5">You have reached the free plan limit.</p>
+      <button onclick="upgradeToPremium()" class="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold py-3 rounded-xl">Upgrade Now</button>
+    </div>
+  </div>
+
+<script>
+// ===================== DATA =====================
+let data = {
+  projects: JSON.parse(localStorage.getItem('spMgmtProjects') || '[]'),
+  tasks: JSON.parse(localStorage.getItem('spMgmtTasks') || '[]'),
+  team: JSON.parse(localStorage.getItem('spMgmtTeam') || '[]')
+};
+
+function saveData() {
+  localStorage.setItem('spMgmtProjects', JSON.stringify(data.projects));
+  localStorage.setItem('spMgmtTasks', JSON.stringify(data.tasks));
+  localStorage.setItem('spMgmtTeam', JSON.stringify(data.team));
+}
+
+// ===================== AUTH =====================
+function showRegister() {
+  document.getElementById('loginForm').classList.add('hidden');
+  document.getElementById('registerForm').classList.remove('hidden');
+  document.getElementById('authSubtitle').textContent = 'Create a new account';
+}
+function showLogin() {
+  document.getElementById('registerForm').classList.add('hidden');
+  document.getElementById('loginForm').classList.remove('hidden');
+  document.getElementById('authSubtitle').textContent = 'Sign in to your account';
+}
+
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const password = document.getElementById('regPassword').value;
+  const confirm = document.getElementById('regConfirmPassword').value;
+  const role = document.getElementById('regRole').value;
+  const error = document.getElementById('registerError');
+
+  if (password !== confirm) {
+    error.textContent = 'Passwords do not match';
+    error.classList.remove('hidden');
+    return;
+  }
+  if (!role) {
+    error.textContent = 'Please select a role';
+    error.classList.remove('hidden');
+    return;
+  }
+
+  let users = JSON.parse(localStorage.getItem('spMgmtUsers') || '[]');
+  if (users.find(u => u.email === email)) {
+    error.textContent = 'Email already registered';
+    error.classList.remove('hidden');
+    return;
+  }
+
+  users.push({ name, email, password, role });
+  localStorage.setItem('spMgmtUsers', JSON.stringify(users));
+  alert('Account created successfully! Please login.');
+  showLogin();
+  this.reset();
+});
+
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  const error = document.getElementById('loginError');
+
+  let users = JSON.parse(localStorage.getItem('spMgmtUsers') || '[]');
+  const user = users.find(u => u.email === email && u.password === password);
+
+  if (!user) {
+    error.textContent = 'Invalid email or password';
+    error.classList.remove('hidden');
+    return;
+  }
+
+  localStorage.setItem('spMgmtLoggedIn', 'true');
+  localStorage.setItem('spMgmtUser', user.name);
+  localStorage.setItem('spMgmtRole', user.role);
+  showApp();
+});
+
+function showApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  const role = localStorage.getItem('spMgmtRole') || 'User';
+  const userName = localStorage.getItem('spMgmtUser') || 'User';
+
+  if (role === 'Admin') {
+    document.getElementById('userApp').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('userName').textContent = userName;
+    showSection('dashboard');
+    refreshAll();
+  } else {
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('userApp').classList.remove('hidden');
+    document.getElementById('userAvatar').textContent = userName.charAt(0).toUpperCase();
+    document.getElementById('userWelcomeName').textContent = userName;
+    showUserSection('dashboard');
+  }
+}
+
+function logout() {
+  localStorage.removeItem('spMgmtLoggedIn');
+  localStorage.removeItem('spMgmtUser');
+  localStorage.removeItem('spMgmtRole');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('userApp').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+// ===================== UI HELPERS =====================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('hidden');
+}
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+  const el = document.getElementById('section-' + name);
+  if (el) el.classList.remove('hidden');
+  document.getElementById('pageTitle').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'projects') renderProjects();
+  if (name === 'tasks') renderTasks();
+  if (name === 'team') renderTeam();
+  if (name === 'ai') populateAISelect();
+  if (name === 'reports') renderReports();
+  if (name === 'notifications') loadNotifications();
+  if (name === 'gantt') loadGanttProjects();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById(id).classList.add('flex');
+  if (id === 'taskModal') populateTaskSelects();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+  document.getElementById(id).classList.remove('flex');
+}
+
+// ===================== SUBSCRIPTION =====================
+function isPremium() {
+  return localStorage.getItem('spMgmtPremium') === 'true';
+}
+function checkProjectLimit() {
+  if (isPremium()) return true;
+  if (data.projects.length >= 5) {
+    showSubscriptionPopup("You have reached the free limit of 5 Projects.");
+    return false;
+  }
+  return true;
+}
+function checkTeamLimit() {
+  if (isPremium()) return true;
+  if (data.team.length >= 5) {
+    showSubscriptionPopup("You have reached the free limit of 5 Team Members.");
+    return false;
+  }
+  return true;
+}
+function showSubscriptionPopup(msg) {
+  document.getElementById('subscriptionMessage').textContent = msg;
+  document.getElementById('subscriptionModal').classList.remove('hidden');
+  document.getElementById('subscriptionModal').classList.add('flex');
+}
+function closeSubscriptionModal() {
+  document.getElementById('subscriptionModal').classList.add('hidden');
+  document.getElementById('subscriptionModal').classList.remove('flex');
+}
+function upgradeToPremium() {
+  localStorage.setItem('spMgmtPremium', 'true');
+  closeSubscriptionModal();
+  alert('Upgraded to Premium!');
+}
+
+// ===================== PROJECTS =====================
+document.getElementById('projectForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (!checkProjectLimit()) return;
+
+  data.projects.push({
+    id: Date.now(),
+    name: document.getElementById('projectName').value,
+    description: document.getElementById('projectDesc').value,
+    status: document.getElementById('projectStatus').value,
+    progress: 0,
+    startDate: document.getElementById('projectStartDate').value || null,
+    endDate: document.getElementById('projectEndDate').value || null
+  });
+  saveData();
+  closeModal('projectModal');
+  this.reset();
+  refreshAll();
+  showSection('projects');
+});
+
+function renderProjects() {
+  const container = document.getElementById('projectsList');
+  if (data.projects.length === 0) {
+    container.innerHTML = '<p class="text-gray-500 text-center py-10 col-span-full">No projects yet.</p>';
+    return;
+  }
+  container.innerHTML = data.projects.map(p => `
+    <div class="bg-white rounded-2xl p-5 shadow-sm border">
+      <div class="flex justify-between mb-2">
+        <h3 class="font-semibold">${p.name}</h3>
+        <span class="text-xs px-2 py-1 rounded-full bg-indigo-100 text-indigo-700">${p.status}</span>
+      </div>
+      <p class="text-sm text-gray-500 mb-3">${p.description || 'No description'}</p>
+      <div class="mb-2 flex justify-between text-xs text-gray-500">
+        <span>Progress</span><span>${p.progress || 0}%</span>
+      </div>
+      <div class="w-full bg-gray-100 rounded-full h-2.5 mb-3">
+        <div class="bg-indigo-600 h-2.5 rounded-full" style="width:${p.progress || 0}%"></div>
+      </div>
+      <button onclick="updateProjectProgress(${p.id})" class="text-xs bg-indigo-50 text-indigo-600 px-3 py-1.5 rounded-lg">Update Progress</button>
+    </div>
+  `).join('');
+}
+
+function updateProjectProgress(id) {
+  const project = data.projects.find(p => p.id === id);
+  if (!project) return;
+
+  // Update Progress
+  const val = prompt('Enter new progress (0-100):', project.progress || 0);
+  if (val === null) return;
+
+  const num = Math.min(100, Math.max(0, parseInt(val) || 0));
+  project.progress = num;
+
+  // Update Start Date
+  const startDate = prompt('Enter Start Date (YYYY-MM-DD) or leave blank:', project.startDate || '');
+  if (startDate !== null && startDate.trim() !== '') {
+    project.startDate = startDate.trim();
+  }
+
+  // Update Deadline
+  const endDate = prompt('Enter Deadline (YYYY-MM-DD) or leave blank:', project.endDate || '');
+  if (endDate !== null && endDate.trim() !== '') {
+    project.endDate = endDate.trim();
+  }
+
+  // Update Status
+  if (num === 100) project.status = 'Completed';
+  else if (num > 0) project.status = 'In Progress';
+  else project.status = 'Planning';
+
+  saveData();
+  renderProjects();
+  renderDashboard();
+  if (typeof renderReports === 'function') renderReports();
+  alert('Project updated successfully!');
+}
+
+// ===================== TASKS =====================
+document.getElementById('taskForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const progress = parseInt(document.getElementById('taskProgress').value) || 0;
+  data.tasks.push({
+    id: Date.now(),
+    title: document.getElementById('taskTitle').value,
+    projectId: parseInt(document.getElementById('taskProject').value),
+    assigneeId: parseInt(document.getElementById('taskAssignee').value),
+    priority: document.getElementById('taskPriority').value,
+    progress,
+    status: progress === 100 ? 'Completed' : progress > 0 ? 'In Progress' : 'To Do'
+  });
+  saveData();
+  closeModal('taskModal');
+  this.reset();
+  refreshAll();
+  showSection('tasks');
+});
+
+function populateTaskSelects() {
+  document.getElementById('taskProject').innerHTML = data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('') || '<option>No projects</option>';
+  document.getElementById('taskAssignee').innerHTML = data.team.map(m => `<option value="${m.id}">${m.name}</option>`).join('') || '<option>No members</option>';
+}
+
+function renderTasks() {
+  const container = document.getElementById('tasksList');
+  if (data.tasks.length === 0) {
+    container.innerHTML = '<p class="text-gray-500 text-center py-10">No tasks yet.</p>';
+    return;
+  }
+  container.innerHTML = data.tasks.map(t => {
+    const project = data.projects.find(p => p.id === t.projectId);
+    const member = data.team.find(m => m.id === t.assigneeId);
+    return `
+      <div class="bg-white rounded-2xl p-4 shadow-sm border flex justify-between items-center">
+        <div>
+          <h3 class="font-medium">${t.title}</h3>
+          <p class="text-sm text-gray-500">${project?.name || 'Unknown'} • ${member?.name || 'Unassigned'}</p>
+        </div>
+        <span class="text-sm font-medium">${t.progress}%</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===================== TEAM =====================
+document.getElementById('memberForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (!checkTeamLimit()) return;
+  data.team.push({
+    id: Date.now(),
+    name: document.getElementById('memberName').value,
+    email: document.getElementById('memberEmail').value,
+    role: document.getElementById('memberRole').value
+  });
+  saveData();
+  closeModal('memberModal');
+  this.reset();
+  refreshAll();
+  showSection('team');
+});
+
+function renderTeam() {
+  const container = document.getElementById('teamList');
+  if (data.team.length === 0) {
+    container.innerHTML = '<p class="text-gray-500 text-center py-10">No team members yet.</p>';
+    return;
+  }
+  container.innerHTML = data.team.map(m => `
+    <div class="bg-white rounded-2xl p-4 shadow-sm border flex items-center gap-4">
+      <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center font-bold text-indigo-600">${m.name.charAt(0)}</div>
+      <div>
+        <h3 class="font-semibold">${m.name}</h3>
+        <p class="text-sm text-gray-500">${m.role}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== USER PANEL =====================
+function showUserSection(name) {
+  // Hide all sections
+  document.querySelectorAll('.user-section').forEach(s => s.classList.add('hidden'));
+
+  // Show selected section
+  const section = document.getElementById('user-section-' + name);
+  if (section) {
+    section.classList.remove('hidden');
+  }
+
+  // Update title
+  const title = document.getElementById('userPageTitle');
+  if (title) {
+    title.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
+  // Load data
+  if (name === 'dashboard') loadUserDashboard();
+  if (name === 'projects') loadUserProjects();
+  if (name === 'tasks') loadUserTasks();
+  
+  // Important: Delay chart loading slightly so canvas is ready
+  if (name === 'report') {
+    setTimeout(function() {
+      loadUserReports();
+    }, 150);
+  }
+}
+
+function getMyTasks() {
+  const currentUser = localStorage.getItem('spMgmtUser') || '';
+  return data.tasks.filter(task => {
+    const member = data.team.find(m => m.id === task.assigneeId);
+    return member && member.name.toLowerCase() === currentUser.toLowerCase();
+  });
+}
+
+function loadUserDashboard() {
+  const currentUser = localStorage.getItem('spMgmtUser') || 'User';
+  document.getElementById('userWelcomeName').textContent = currentUser;
+  document.getElementById('userAvatar').textContent = currentUser.charAt(0).toUpperCase();
+
+  const myTasks = getMyTasks();
+  document.getElementById('userCompletedCount').textContent = myTasks.filter(t => t.status === 'Completed').length;
+  document.getElementById('userPendingCount').textContent = myTasks.filter(t => t.status !== 'Completed').length;
+  document.getElementById('userProjectCount').textContent = [...new Set(myTasks.map(t => t.projectId))].length;
+
+  const container = document.getElementById('userRecentTasks');
+  if (myTasks.length === 0) {
+    container.innerHTML = '<p class="text-gray-400 text-sm">No tasks assigned yet</p>';
+  } else {
+    container.innerHTML = myTasks.slice(0, 5).map(t => `
+      <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl">
+        <span class="font-medium text-sm">${t.title}</span>
+        <span class="text-xs ${t.status === 'Completed' ? 'text-green-600' : 'text-orange-500'}">${t.status}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function loadUserProjects() {
+  const myTasks = getMyTasks();
+  const projectIds = [...new Set(myTasks.map(t => t.projectId))];
+  const container = document.getElementById('userProjectsList');
+  if (projectIds.length === 0) {
+    container.innerHTML = '<p class="text-gray-400">No projects assigned</p>';
+    return;
+  }
+  container.innerHTML = projectIds.map(pid => {
+    const p = data.projects.find(proj => proj.id === pid);
+    if (!p) return '';
+    return `
+      <div class="bg-white rounded-2xl p-5 shadow-sm border">
+        <h3 class="font-semibold">${p.name}</h3>
+        <p class="text-sm text-gray-500 mt-1">${p.status}</p>
+        <div class="mt-3">
+          <div class="flex justify-between text-xs mb-1"><span>Progress</span><span>${p.progress || 0}%</span></div>
+          <div class="w-full bg-gray-200 rounded-full h-2">
+            <div class="bg-indigo-500 h-2 rounded-full" style="width:${p.progress || 0}%"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function loadUserTasks() {
+  const myTasks = getMyTasks();
+  const container = document.getElementById('userTasksList');
+  if (myTasks.length === 0) {
+    container.innerHTML = '<p class="text-gray-400">No tasks assigned yet</p>';
+    return;
+  }
+  container.innerHTML = myTasks.map(t => `
+    <div class="bg-white rounded-2xl p-4 shadow-sm border flex justify-between items-center">
+      <div>
+        <p class="font-medium">${t.title}</p>
+        <p class="text-xs text-gray-500 mt-1">${t.status} • ${t.priority}</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="font-semibold">${t.progress || 0}%</span>
+        <button onclick="updateUserTaskProgress(${t.id})" class="text-xs bg-indigo-50 text-indigo-600 px-3 py-1.5 rounded-lg">Update</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateUserTaskProgress(id) {
+  const task = data.tasks.find(t => t.id === id);
+  if (!task) return;
+  const val = prompt('Enter new progress (0-100):', task.progress || 0);
+  if (val === null) return;
+  const num = Math.min(100, Math.max(0, parseInt(val) || 0));
+  task.progress = num;
+  task.status = num === 100 ? 'Completed' : num > 0 ? 'In Progress' : 'To Do';
+  saveData();
+  loadUserTasks();
+  loadUserDashboard();
+}
+
+function loadUserReports() {
+  const myTasks = getMyTasks();
+
+  // Destroy old charts
+  if (window.userProgressChart) {
+    try { window.userProgressChart.destroy(); } catch(e) {}
+  }
+  if (window.userQualityChart) {
+    try { window.userQualityChart.destroy(); } catch(e) {}
+  }
+
+  // ========== Task Progress Chart ==========
+  const progressCanvas = document.getElementById('userProgressChart');
+  if (progressCanvas) {
+    const completed = myTasks.filter(t => t.status === 'Completed').length;
+    const inProgress = myTasks.filter(t => t.status === 'In Progress').length;
+    const todo = myTasks.filter(t => t.status === 'To Do').length;
+
+    // Even if no tasks, show empty chart
+    window.userProgressChart = new Chart(progressCanvas, {
+      type: 'doughnut',
+      data: {
+        labels: ['Completed', 'In Progress', 'To Do'],
+        datasets: [{
+          data: [completed, inProgress, todo],
+          backgroundColor: ['#22c55e', '#6366f1', '#94a3b8'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { padding: 15 }
+          }
+        }
+      }
+    });
+  }
+
+  // ========== Quality Score Chart ==========
+  const qualityCanvas = document.getElementById('userQualityChart');
+  if (qualityCanvas) {
+    const completed = myTasks.filter(t => t.status === 'Completed').length;
+    const quality = myTasks.length > 0 ? Math.round((completed / myTasks.length) * 100) : 0;
+
+    window.userQualityChart = new Chart(qualityCanvas, {
+      type: 'bar',
+      data: {
+        labels: ['Quality Score'],
+        datasets: [{
+          label: 'Score %',
+          data: [quality],
+          backgroundColor: '#f59e0b',
+          borderRadius: 12,
+          barThickness: 55
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { stepSize: 20 }
+          }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  }
+}
+
+// ===================== OTHER =====================
+function populateAISelect() {
+  document.getElementById('aiProjectSelect').innerHTML = '<option value="">Choose project...</option>' + data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+}
+function generateAISuggestions() {
+  document.getElementById('aiResults').classList.remove('hidden');
+  document.getElementById('aiResults').innerHTML = `
+    <div class="bg-indigo-50 p-4 rounded-xl">1. Define project requirements</div>
+    <div class="bg-indigo-50 p-4 rounded-xl">2. Create wireframes</div>
+    <div class="bg-indigo-50 p-4 rounded-xl">3. Develop core features</div>
+  `;
+}
+
+function renderDashboard() {
+  document.getElementById('statProjects').textContent = data.projects.length;
+  document.getElementById('statTasks').textContent = data.tasks.length;
+  document.getElementById('statTeam').textContent = data.team.length;
+  const avg = data.tasks.length ? Math.round(data.tasks.reduce((s, t) => s + t.progress, 0) / data.tasks.length) : 0;
+  document.getElementById('statProgress').textContent = avg + '%';
+}
+
+let progressChart, statusChart, teamChart, qualityChart;
+function renderReports() {
+  if (progressChart) progressChart.destroy();
+  if (statusChart) statusChart.destroy();
+  if (teamChart) teamChart.destroy();
+  if (qualityChart) qualityChart.destroy();
+
+  progressChart = new Chart(document.getElementById('progressChart'), {
+    type: 'bar',
+    data: {
+      labels: data.projects.map(p => p.name),
+      datasets: [{ label: 'Progress %', data: data.projects.map(p => p.progress || 0), backgroundColor: '#6366f1', borderRadius: 8 }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+  });
+
+  const statusCounts = { 'To Do': 0, 'In Progress': 0, 'Completed': 0 };
+  data.tasks.forEach(t => { if (statusCounts[t.status] !== undefined) statusCounts[t.status]++; });
+  statusChart = new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: { labels: Object.keys(statusCounts), datasets: [{ data: Object.values(statusCounts), backgroundColor: ['#94a3b8', '#6366f1', '#22c55e'] }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  teamChart = new Chart(document.getElementById('teamChart'), {
+    type: 'bar',
+    data: {
+      labels: data.team.map(m => m.name),
+      datasets: [{ label: 'Tasks', data: data.team.map(m => data.tasks.filter(t => t.assigneeId === m.id).length), backgroundColor: '#8b5cf6', borderRadius: 8 }]
+    },
+    options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  qualityChart = new Chart(document.getElementById('qualityChart'), {
+    type: 'bar',
+    data: {
+      labels: data.projects.map(p => p.name),
+      datasets: [{ label: 'Quality', data: data.projects.map(p => p.progress >= 100 ? 90 + Math.floor(Math.random()*9) : Math.round((p.progress||0)*0.9)), backgroundColor: '#f59e0b', borderRadius: 8 }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+  });
+}
+
+function loadNotifications() {
+  document.getElementById('notificationsList').innerHTML = `
+    <div class="bg-white border rounded-2xl p-4">Task Overdue - UI Design is overdue</div>
+    <div class="bg-white border rounded-2xl p-4">New Assignment - 2 new tasks assigned</div>
+  `;
+}
+
+function loadGanttProjects() {
+  document.getElementById('ganttProjectSelect').innerHTML = '<option value="">Choose a project</option>' + data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+function renderGantt() {
+  const projectId = document.getElementById('ganttProjectSelect').value;
+  const container = document.getElementById('ganttContainer');
+  const budgetBox = document.getElementById('budgetContainer');
+  if (!projectId) {
+    container.innerHTML = '<p class="text-center text-gray-400 py-8">Select a project</p>';
+    budgetBox.classList.add('hidden');
+    return;
+  }
+  const project = data.projects.find(p => p.id == projectId);
+  const tasks = data.tasks.filter(t => t.projectId == projectId);
+
+  let html = `<h3 class="font-bold text-lg mb-2">${project.name}</h3>
+    <div class="flex flex-wrap gap-3 text-sm mb-4">
+      <span class="bg-green-50 text-green-700 px-3 py-1 rounded-full">Start: ${project.startDate || 'Not set'}</span>
+      <span class="bg-red-50 text-red-700 px-3 py-1 rounded-full">Deadline: ${project.endDate || 'Not set'}</span>
+      <span class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">Progress: ${project.progress || 0}%</span>
+    </div><div class="space-y-3">`;
+
+  tasks.forEach(t => {
+    const color = t.status === 'Completed' ? 'bg-green-500' : t.status === 'In Progress' ? 'bg-blue-500' : 'bg-yellow-500';
+    html += `<div>
+      <div class="flex justify-between text-sm mb-1"><span>${t.title}</span><span>${t.progress || 0}%</span></div>
+      <div class="w-full bg-gray-200 rounded-full h-3"><div class="${color} h-3 rounded-full" style="width:${t.progress||0}%"></div></div>
+    </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+
+  const total = 15000;
+  const spent = Math.round(total * ((project.progress || 0)/100));
+  document.getElementById('budgetTotal').textContent = '$' + total.toLocaleString();
+  document.getElementById('budgetSpent').textContent = '$' + spent.toLocaleString();
+  document.getElementById('budgetRemaining').textContent = '$' + (total - spent).toLocaleString();
+  document.getElementById('budgetBar').style.width = (project.progress || 0) + '%';
+  document.getElementById('budgetStatus').textContent = (project.progress || 0) >= 100 ? 'Completed' : 'On Track';
+  budgetBox.classList.remove('hidden');
+}
+
+function refreshAll() {
+  renderProjects();
+  renderTasks();
+  renderTeam();
+  renderDashboard();
+}
+
+// Auto login
+if (localStorage.getItem('spMgmtLoggedIn') === 'true') {
+  showApp();
+}
+</script>
+</body>
+</html>
